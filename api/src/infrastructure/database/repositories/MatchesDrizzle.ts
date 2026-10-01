@@ -1,0 +1,77 @@
+import { and, asc, eq, gte, ilike, isNotNull, ne, or } from 'drizzle-orm'
+import { Match, type NewMatchData } from '../../../domain/entities/Match'
+import type { MatchFilter, MatchRepository } from '../../../domain/repositories/Repositories'
+import { db } from '../client'
+import { mapMatch } from '../mappers'
+import { matches, registrations } from '../schema'
+
+export class MatchesDrizzle implements MatchRepository {
+  async create(data: NewMatchData): Promise<Match> {
+    const [row] = await db
+      .insert(matches)
+      .values({
+        ...data,
+        time: `${data.time}:00`,
+        endTime: `${data.endTime}:00`,
+        totalPrice: data.totalPrice == null ? null : data.totalPrice.toFixed(2),
+        pricePerPerson: data.pricePerPerson == null ? null : data.pricePerPerson.toFixed(2),
+        status: 'open',
+      })
+      .returning()
+    return mapMatch(row)
+  }
+
+  async findById(id: number): Promise<Match | null> {
+    const [row] = await db.select().from(matches).where(eq(matches.id, id))
+    return row ? mapMatch(row) : null
+  }
+
+  async save(match: Match): Promise<void> {
+    await db.update(matches).set({ status: match.status }).where(eq(matches.id, match.id))
+  }
+
+  async search(filter: MatchFilter): Promise<Match[]> {
+    const conditions = [eq(matches.status, 'open')]
+    if (filter.sportId) conditions.push(eq(matches.sportId, filter.sportId))
+    if (filter.location) conditions.push(ilike(matches.location, `%${filter.location}%`))
+    if (filter.date) conditions.push(eq(matches.date, filter.date))
+    if (filter.time) conditions.push(gte(matches.time, `${filter.time}:00`))
+
+    const rows = await db
+      .select()
+      .from(matches)
+      .where(and(...conditions))
+      .orderBy(asc(matches.date), asc(matches.time))
+    return rows.map(mapMatch)
+  }
+
+  async listByOrganizer(organizerId: number): Promise<Match[]> {
+    const rows = await db.select().from(matches).where(eq(matches.organizerId, organizerId))
+    return rows.map(mapMatch)
+  }
+
+  async listForCalendar(userId: number): Promise<Match[]> {
+    const rows = await db
+      .select({ match: matches })
+      .from(matches)
+      .leftJoin(
+        registrations,
+        and(
+          eq(registrations.matchId, matches.id),
+          eq(registrations.userId, userId),
+          ne(registrations.status, 'cancelled'),
+        ),
+      )
+      .where(or(eq(matches.organizerId, userId), isNotNull(registrations.id)))
+      .orderBy(asc(matches.date), asc(matches.time))
+
+    const seen = new Set<number>()
+    const result: Match[] = []
+    for (const row of rows) {
+      if (seen.has(row.match.id)) continue
+      seen.add(row.match.id)
+      result.push(mapMatch(row.match))
+    }
+    return result
+  }
+}

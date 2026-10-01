@@ -1,0 +1,70 @@
+import { useEffect, useState } from 'react'
+import { Alert, Field, MatchCard } from '../components/Ui'
+import { useApp } from '../context/AppContext'
+import type { MatchSummary } from '../../domain/types'
+
+export function SearchPage() {
+  const { sports, search, version } = useApp()
+  const [sportId, setSportId] = useState('')
+  const [location, setLocation] = useState('')
+  const [date, setDate] = useState('')
+  const [time, setTime] = useState('')
+  const [price, setPrice] = useState('')
+  const [matches, setMatches] = useState<MatchSummary[]>([])
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    search({
+      sportId: sportId ? Number(sportId) : undefined,
+      location: location || undefined,
+      date: date || undefined,
+      time: time || undefined,
+      price: price ? Number(price) : undefined,
+    })
+      .then((list) => {
+        if (active) setMatches(list)
+      })
+      .catch((failure: unknown) => {
+        if (active) setError(failure instanceof Error ? failure.message : 'Não foi possível buscar partidas.')
+      })
+    return () => {
+      active = false
+    }
+  }, [search, version, sportId, location, date, time, price])
+
+  return (
+    <section>
+      <h1>Encontre uma partida</h1>
+      <p className="intro">Veja o que está aberto em Rio Grande e entre com a sua conta para jogar.</p>
+      <details className="filters">
+        <summary>Filtros</summary>
+        <div className="grid grid-two">
+          <Field label="Esporte">
+            <select value={sportId} onChange={(event) => setSportId(event.target.value)}>
+              <option value="">Todos</option>
+              {sports.map((sport) => (
+                <option key={sport.id} value={sport.id}>{sport.name}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Local">
+            <input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Ginásio, quadra, bairro" />
+          </Field>
+          <Field label="Data">
+            <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+          </Field>
+          <Field label="A partir das">
+            <input type="time" value={time} onChange={(event) => setTime(event.target.value)} />
+          </Field>
+          <Field label="Até quanto por pessoa" hint="No valor variável, compara o mínimo por pessoa.">
+            <input type="number" min="0" step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="20" />
+          </Field>
+        </div>
+      </details>
+      {error ? <Alert>{error}</Alert> : null}
+      {matches.length === 0 ? <p className="empty">Nenhuma partida aberta com esses filtros.</p> : null}
+      {matches.map((match) => <MatchCard key={match.id} match={match} />)}
+    </section>
+  )
+}

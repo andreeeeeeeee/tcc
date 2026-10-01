@@ -6,6 +6,6 @@ export default defineConfig({
   out: './drizzle',
   dialect: 'postgresql',
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? 'postgresql://integra:integra@localhost:5432/integra',
+    url: process.env.DATABASE_URL ?? 'postgresql://tcc:tcc@localhost:5433/tcc',
   },
 })

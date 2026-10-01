@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { todayIso } from "../../domain/format";
 import {
@@ -10,7 +10,7 @@ import { Alert, Button, Field } from "../components/Ui";
 import { useApp } from "../context/AppContext";
 
 export function NewMatchPage() {
-  const { sports, createMatch } = useApp();
+  const { sports, createMatch, createRecurringMatch } = useApp();
   const navigate = useNavigate();
   const [sportId, setSportId] = useState(String(sports[0]?.id ?? ""));
   const [location, setLocation] = useState("");
@@ -29,16 +29,20 @@ export function NewMatchPage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (!sportId && sports[0]) setSportId(String(sports[0].id));
+  }, [sportId, sports]);
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setSubmitting(true);
     setError("");
     const value = Number(amount);
     try {
-      const dates = recurring ? recurrenceDates(date, until, interval) : [date];
       const payload = {
         sportId: Number(sportId),
         location,
+        date,
         time,
         endTime,
         minPlayers: Number(minPlayers),
@@ -49,12 +53,11 @@ export function NewMatchPage() {
         inviteLink: inviteLink.trim() || null,
         joining,
       };
-      let firstId = 0;
-      for (const day of dates) {
-        const created = await createMatch({ ...payload, date: day });
-        if (!firstId) firstId = created.id;
-      }
-      navigate(`/matches/${firstId}`);
+      if (recurring) recurrenceDates(date, until, interval);
+      const created = recurring
+        ? await createRecurringMatch({ ...payload, until, interval })
+        : await createMatch(payload);
+      navigate(`/matches/${created.id}`);
     } catch (failure) {
       setError(
         failure instanceof Error

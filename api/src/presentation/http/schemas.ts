@@ -35,6 +35,11 @@ export const createMatchSchema = z.object({
   joining: z.boolean().optional(),
 })
 
+export const createRecurringMatchSchema = createMatchSchema.extend({
+  until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida.'),
+  interval: z.enum(['daily', 'weekly', 'biweekly', 'monthly']),
+})
+
 export const joinMatchSchema = z.object({
   asWaitlist: z.boolean().optional(),
 })

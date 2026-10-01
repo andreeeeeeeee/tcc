@@ -7,7 +7,7 @@ import { PasswordHasher } from '../infrastructure/auth/PasswordHasher'
 import { TokenProvider } from '../infrastructure/auth/TokenProvider'
 import { SpotService } from '../application/services/SpotService'
 import { AuthenticateUser, DeleteAccount, GetProfile, ListUsers, RegisterUser } from '../application/use-cases/Users'
-import { CancelMatch, CreateMatch, GetMatch, ListCalendar, MatchQuery, SearchMatches } from '../application/use-cases/Matches'
+import { CancelMatch, CreateMatch, CreateRecurringMatches, GetMatch, ListCalendar, MatchQuery, SearchMatches } from '../application/use-cases/Matches'
 import { CancelRegistration, JoinMatch } from '../application/use-cases/Registrations'
 import { ListCities, ListNotifications, ListSports, MarkNotificationAsRead } from '../application/use-cases/Queries'
 import {
@@ -43,6 +43,7 @@ export function createContainer() {
     catalog: new CatalogController(new ListCities(cities), new ListSports(sports)),
     matches: new MatchController(
       new CreateMatch(matches, sports, users, registrations, queries),
+      new CreateRecurringMatches(matches, sports, users, queries),
       new SearchMatches(queries),
       new GetMatch(queries),
       new CancelMatch(matches, users, spots, queries),

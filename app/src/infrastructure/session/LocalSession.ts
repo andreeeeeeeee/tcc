@@ -1,20 +1,27 @@
 import type { PublicUser } from '../../domain/types'
 
-const KEY = 'integra.session'
+const KEY = 'tcc.session'
+
+export interface StoredSession {
+  token: string
+  user: PublicUser
+}
 
 export class LocalSession {
-  load(): PublicUser | null {
+  load(): StoredSession | null {
     const text = localStorage.getItem(KEY)
     if (!text) return null
     try {
-      return JSON.parse(text) as PublicUser
+      const parsed = JSON.parse(text) as StoredSession
+      if (!parsed?.token || !parsed?.user?.id) return null
+      return parsed
     } catch {
       return null
     }
   }
 
-  save(user: PublicUser) {
-    localStorage.setItem(KEY, JSON.stringify(user))
+  save(session: StoredSession) {
+    localStorage.setItem(KEY, JSON.stringify(session))
   }
 
   clear() {

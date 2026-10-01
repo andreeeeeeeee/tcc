@@ -1,5 +1,6 @@
 import { Match, type NewMatchData } from '../../domain/entities/Match'
 import { ForbiddenError, NotFound, BusinessRuleError } from '../../domain/errors/Errors'
+import { recurrenceDates, type RecurrenceInterval } from '../../domain/services/recurrence'
 import type { MatchFilter, MatchRepository, RegistrationRepository, SportRepository, UserRepository } from '../../domain/repositories/Repositories'
 import type { CalendarItem, MatchDetail, MatchSummary } from '../dtos/responses'
 import { toMatchSummary } from '../services/mappers'
@@ -27,6 +28,30 @@ export class CreateMatch {
       await this.registrations.create({ userId: requesterId, matchId: match.id, status: 'confirmed' })
     }
     return this.queries.detail(match.id, requesterId)
+  }
+}
+
+export class CreateRecurringMatches {
+  constructor(
+    private readonly matches: MatchRepository,
+    private readonly sports: SportRepository,
+    private readonly users: UserRepository,
+    private readonly queries: MatchQuery,
+  ) { }
+
+  async execute(
+    data: NewMatchData & { joining: boolean; until: string; interval: RecurrenceInterval },
+    requesterId: number,
+  ): Promise<MatchDetail> {
+    const sport = await this.sports.findById(data.sportId)
+    if (!sport) throw new NotFound('Esporte não encontrado.')
+    const organizer = await this.users.findById(requesterId)
+    if (!organizer) throw new NotFound('Usuário não encontrado.')
+
+    const dates = recurrenceDates(data.date, data.until, data.interval)
+    const payloads = dates.map((date) => Match.validate({ ...data, date, organizerId: requesterId }))
+    const created = await this.matches.createAll(payloads, data.joining ? requesterId : null)
+    return this.queries.detail(created[0].id, requesterId)
   }
 }
 

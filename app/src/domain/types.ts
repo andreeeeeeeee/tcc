@@ -80,6 +80,11 @@ export interface MatchFilter {
   price?: number
 }
 
+export interface NewRecurringMatch extends NewMatch {
+  until: string
+  interval: 'daily' | 'weekly' | 'biweekly' | 'monthly'
+}
+
 export interface NewMatch {
   sportId: number
   location: string

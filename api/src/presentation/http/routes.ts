@@ -15,6 +15,7 @@ export function routes(container: Container) {
   router.get('/matches', matches.search)
   router.get('/matches/:id', optional, matches.get)
   router.post('/matches', auth, matches.create)
+  router.post('/matches/recurring', auth, matches.createRecurring)
   router.post('/matches/:id/cancellation', auth, matches.cancel)
   router.post('/matches/:id/registrations', auth, registrations.create)
   router.delete('/matches/:id/registrations/me', auth, registrations.cancel)

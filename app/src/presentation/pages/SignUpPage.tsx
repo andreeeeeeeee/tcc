@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { cityLabel } from '../../infrastructure/notifications/NotificationListener'
 import { Alert, Button, Field } from '../components/Ui'
@@ -14,6 +14,10 @@ export function SignUpPage() {
   const [cityId, setCityId] = useState(String(cities[0]?.id ?? ''))
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (!cityId && cities[0]) setCityId(String(cities[0].id))
+  }, [cityId, cities])
 
   if (session) return <Navigate to="/" replace />
 

@@ -5,6 +5,7 @@ import type {
   MatchFilter,
   MatchSummary,
   NewMatch,
+  NewRecurringMatch,
   NewUser,
   Notification,
   PublicUser,
@@ -50,6 +51,10 @@ export class HttpApi {
 
   create(data: NewMatch): Promise<MatchDetail> {
     return this.request('/matches', { method: 'POST', body: JSON.stringify(data) })
+  }
+
+  createRecurring(data: NewRecurringMatch): Promise<MatchDetail> {
+    return this.request('/matches/recurring', { method: 'POST', body: JSON.stringify(data) })
   }
 
   cancelMatch(id: number): Promise<MatchDetail> {

@@ -1,9 +1,9 @@
 import type { Request, Response } from 'express'
 import type { AuthenticateUser, DeleteAccount, ListUsers, GetProfile, RegisterUser } from '../../../application/use-cases/Users'
-import type { CancelMatch, CreateMatch, GetMatch, ListCalendar, SearchMatches } from '../../../application/use-cases/Matches'
+import type { CancelMatch, CreateMatch, CreateRecurringMatches, GetMatch, ListCalendar, SearchMatches } from '../../../application/use-cases/Matches'
 import type { CancelRegistration, JoinMatch } from '../../../application/use-cases/Registrations'
 import type { ListCities, ListNotifications, ListSports, MarkNotificationAsRead } from '../../../application/use-cases/Queries'
-import { createMatchSchema, joinMatchSchema, loginSchema, registerSchema, searchSchema } from '../schemas'
+import { createMatchSchema, createRecurringMatchSchema, joinMatchSchema, loginSchema, registerSchema, searchSchema } from '../schemas'
 import { parseId } from '../parameters'
 import { asyncHandler } from '../asyncHandler'
 
@@ -42,6 +42,7 @@ export class CatalogController {
 export class MatchController {
   constructor(
     private readonly createMatch: CreateMatch,
+    private readonly createRecurringMatches: CreateRecurringMatches,
     private readonly searchMatches: SearchMatches,
     private readonly getMatch: GetMatch,
     private readonly cancelMatch: CancelMatch,
@@ -64,6 +65,31 @@ export class MatchController {
         pricePerPerson: data.pricePerPerson ?? null,
         inviteLink: data.inviteLink ?? null,
         joining: data.joining ?? true,
+      },
+      req.user!.id,
+    )
+    res.status(201).json(detail)
+  })
+
+  createRecurring = asyncHandler(async (req: Request, res: Response) => {
+    const data = createRecurringMatchSchema.parse(req.body)
+    const detail = await this.createRecurringMatches.execute(
+      {
+        organizerId: req.user!.id,
+        sportId: data.sportId,
+        location: data.location,
+        date: data.date,
+        time: data.time,
+        endTime: data.endTime,
+        minPlayers: data.minPlayers,
+        maxPlayers: data.maxPlayers,
+        priceType: data.priceType,
+        totalPrice: data.totalPrice ?? null,
+        pricePerPerson: data.pricePerPerson ?? null,
+        inviteLink: data.inviteLink ?? null,
+        joining: data.joining ?? true,
+        until: data.until,
+        interval: data.interval,
       },
       req.user!.id,
     )

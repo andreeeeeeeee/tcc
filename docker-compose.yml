@@ -1,15 +1,15 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: integra-postgres
+    container_name: tcc-postgres
     environment:
-      POSTGRES_USER: integra
-      POSTGRES_PASSWORD: integra
-      POSTGRES_DB: integra
+      POSTGRES_USER: tcc
+      POSTGRES_PASSWORD: tcc
+      POSTGRES_DB: tcc
     ports:
       - "5433:5432"
     volumes:
-      - integra_pg:/var/lib/postgresql/data
+      - tcc_pg:/var/lib/postgresql/data
 
 volumes:
-  integra_pg:
+  tcc_pg:

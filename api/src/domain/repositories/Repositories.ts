@@ -41,6 +41,7 @@ export interface SportRepository {
 
 export interface MatchRepository {
   create(data: NewMatchData): Promise<Match>
+  createAll(items: NewMatchData[], joiningUserId: number | null): Promise<Match[]>
   findById(id: number): Promise<Match | null>
   save(match: Match): Promise<void>
   search(filter: MatchFilter): Promise<Match[]>

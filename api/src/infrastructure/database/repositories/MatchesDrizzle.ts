@@ -5,20 +5,39 @@ import { db } from '../client'
 import { mapMatch } from '../mappers'
 import { matches, registrations } from '../schema'
 
+function matchValues(data: NewMatchData) {
+  return {
+    ...data,
+    time: `${data.time}:00`,
+    endTime: `${data.endTime}:00`,
+    totalPrice: data.totalPrice == null ? null : data.totalPrice.toFixed(2),
+    pricePerPerson: data.pricePerPerson == null ? null : data.pricePerPerson.toFixed(2),
+    status: 'open' as const,
+  }
+}
+
 export class MatchesDrizzle implements MatchRepository {
   async create(data: NewMatchData): Promise<Match> {
-    const [row] = await db
-      .insert(matches)
-      .values({
-        ...data,
-        time: `${data.time}:00`,
-        endTime: `${data.endTime}:00`,
-        totalPrice: data.totalPrice == null ? null : data.totalPrice.toFixed(2),
-        pricePerPerson: data.pricePerPerson == null ? null : data.pricePerPerson.toFixed(2),
-        status: 'open',
-      })
-      .returning()
+    const [row] = await db.insert(matches).values(matchValues(data)).returning()
     return mapMatch(row)
+  }
+
+  async createAll(items: NewMatchData[], joiningUserId: number | null): Promise<Match[]> {
+    return db.transaction(async (tx) => {
+      const created: Match[] = []
+      for (const data of items) {
+        const [row] = await tx.insert(matches).values(matchValues(data)).returning()
+        created.push(mapMatch(row))
+        if (joiningUserId != null) {
+          await tx.insert(registrations).values({
+            userId: joiningUserId,
+            matchId: row.id,
+            status: 'confirmed',
+          })
+        }
+      }
+      return created
+    })
   }
 
   async findById(id: number): Promise<Match | null> {

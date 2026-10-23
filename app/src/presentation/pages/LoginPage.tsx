@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { BrandIcon } from '../components/Icons'
 import { Alert, Button, Field } from '../components/Ui'
 import { useApp } from '../context/AppContext'
 
@@ -36,27 +37,43 @@ export function LoginPage() {
   }
 
   return (
-    <section>
-      <h1>Entrar</h1>
-      <p className="intro">Use uma conta de demonstração. A senha de todas é senha123.</p>
-      <div className="chips">
-        {ACCOUNTS.map((account) => (
-          <button key={account.email} className="chip" type="button" onClick={() => { setEmail(account.email); setPassword('senha123') }}>
-            {account.name}
-          </button>
-        ))}
+    <section className="auth">
+      <div className="panel panel-brand">
+        <div className="auth-brand">
+          <span className="brand-icon">
+            <BrandIcon />
+          </span>
+          <div>
+            <p className="eyebrow">Partidas em Rio Grande</p>
+            <h1>Entrar</h1>
+          </div>
+        </div>
+        <p className="intro">Use uma conta de demonstração. A senha de todas é senha123.</p>
+        <div className="chips">
+          {ACCOUNTS.map((account) => (
+            <button
+              key={account.email}
+              className={`chip${email === account.email ? ' chip-active' : ''}`}
+              type="button"
+              aria-pressed={email === account.email}
+              onClick={() => { setEmail(account.email); setPassword('senha123') }}
+            >
+              {account.name}
+            </button>
+          ))}
+        </div>
+        <form className="grid" onSubmit={onSubmit}>
+          <Field label="E-mail">
+            <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+          </Field>
+          <Field label="Senha">
+            <input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+          </Field>
+          {error ? <Alert>{error}</Alert> : null}
+          <Button type="submit" block disabled={submitting}>{submitting ? 'Entrando...' : 'Entrar'}</Button>
+        </form>
+        <p className="meta auth-switch">Não tem conta? <Link to="/sign-up">Cadastre-se</Link></p>
       </div>
-      <form className="grid" onSubmit={onSubmit}>
-        <Field label="E-mail">
-          <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
-        </Field>
-        <Field label="Senha">
-          <input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} />
-        </Field>
-        {error ? <Alert>{error}</Alert> : null}
-        <Button type="submit" block disabled={submitting}>{submitting ? 'Entrando...' : 'Entrar'}</Button>
-      </form>
-      <p className="meta">Não tem conta? <Link to="/sign-up">Cadastre-se</Link></p>
     </section>
   )
 }

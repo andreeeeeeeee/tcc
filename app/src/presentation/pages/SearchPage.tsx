@@ -35,9 +35,10 @@ export function SearchPage() {
 
   return (
     <section>
+      <p className="eyebrow">Rio Grande</p>
       <h1>Encontre uma partida</h1>
-      <p className="intro">Veja o que está aberto em Rio Grande e entre com a sua conta para jogar.</p>
-      <details className="filters">
+      <p className="intro">Veja o que está aberto e entre com a sua conta para jogar.</p>
+      <details className="filters panel">
         <summary>Filtros</summary>
         <div className="grid grid-two">
           <Field label="Esporte">
@@ -63,8 +64,11 @@ export function SearchPage() {
         </div>
       </details>
       {error ? <Alert>{error}</Alert> : null}
-      {matches.length === 0 ? <p className="empty">Nenhuma partida aberta com esses filtros.</p> : null}
-      {matches.map((match) => <MatchCard key={match.id} match={match} />)}
+      {matches.length === 0 ? <p className="empty">Nenhuma partida aberta com esses filtros.</p> : (
+        <div className="stack cards">
+          {matches.map((match) => <MatchCard key={match.id} match={match} />)}
+        </div>
+      )}
     </section>
   )
 }

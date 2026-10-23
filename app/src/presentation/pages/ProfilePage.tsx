@@ -23,12 +23,17 @@ export function ProfilePage() {
 
   return (
     <section>
-      <h1>{session.name}</h1>
-      <p className="intro">{session.role === 'admin' ? 'Administrador' : 'Praticante'}</p>
-      <div className="panel">
-        <p>{session.email}</p>
-        <p>{session.phone}</p>
-        <p>{cityLabel(session.city)}</p>
+      <div className="identity">
+        <span className="avatar" aria-hidden="true">{initials(session.name)}</span>
+        <div>
+          <h1>{session.name}</h1>
+          <p className="intro">{session.role === 'admin' ? 'Administrador' : 'Praticante'}</p>
+        </div>
+      </div>
+      <div className="panel facts">
+        <p><span className="meta">E-mail</span><strong>{session.email}</strong></p>
+        <p><span className="meta">Celular</span><strong>{session.phone}</strong></p>
+        <p><span className="meta">Cidade</span><strong>{cityLabel(session.city)}</strong></p>
       </div>
       <div className="actions">
         {session.role === 'admin' ? (
@@ -48,4 +53,13 @@ export function ProfilePage() {
       </div>
     </section>
   )
+}
+
+function initials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('')
 }

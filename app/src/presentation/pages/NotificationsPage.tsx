@@ -27,14 +27,15 @@ export function NotificationsPage() {
 
   return (
     <section>
+      <p className="eyebrow">Para você</p>
       <h1>Avisos</h1>
       <p className="intro">Cancelamentos, desistências e vagas que abriram para você.</p>
       {permission === 'granted' ? <Alert kind="ok">Os avisos novos também aparecem como notificação do navegador.</Alert> : null}
       {permission === 'default' ? <Button variant="secondary" onClick={allow}>Permitir avisos do navegador</Button> : null}
       {permission === 'denied' ? <p className="meta">O navegador bloqueou as notificações. Elas continuam nesta lista.</p> : null}
       {permission === 'unsupported' ? <p className="meta">Este ambiente não mostra avisos do sistema. Eles continuam nesta lista.</p> : null}
-      {items.length === 0 ? <p className="empty">Nenhum aviso por enquanto.</p> : null}
-      <div className="panel">
+      {items.length === 0 ? <p className="empty">Nenhum aviso por enquanto.</p> : (
+      <div className="panel stack">
         {items.map((item) => {
           const content = (
             <>
@@ -64,6 +65,7 @@ export function NotificationsPage() {
           )
         })}
       </div>
+      )}
     </section>
   )
 }

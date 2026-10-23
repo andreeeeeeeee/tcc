@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
-  formatDate,
   formatLongDate,
   formatTimeRange,
   priceText,
 } from "../../domain/format";
 import type { MatchDetail } from "../../domain/types";
 import { registrationLabel } from "../../infrastructure/notifications/NotificationListener";
-import { Alert, Button } from "../components/Ui";
+import { Alert, Button, Occupancy } from "../components/Ui";
 import { useApp } from "../context/AppContext";
 
 export function MatchPage() {
@@ -70,9 +69,13 @@ export function MatchPage() {
   }
 
   if (error && !match) return <Alert>{error}</Alert>;
-  if (!match) return <p className="empty">Carregando partida...</p>;
+  if (!match) return <p className="empty loading" role="status">Carregando partida...</p>;
 
   const full = match.confirmedCount >= match.maxPlayers;
+  const cancelled = match.status === "cancelled";
+  const badge = cancelled ? "Cancelada" : full ? "Lotada" : "Aberta";
+  const badgeClass = cancelled ? "badge badge-cancelled" : full ? "badge badge-full" : "badge";
+  const tone = cancelled ? " is-cancelled" : full ? " is-full" : "";
   const canManage =
     session &&
     match.status === "open" &&
@@ -80,27 +83,37 @@ export function MatchPage() {
 
   return (
     <article>
-      <p className="meta">{match.sportName}</p>
-      <h1>{match.location}</h1>
-      <p>
-        {formatLongDate(match.date)},{" "}
-        {formatTimeRange(match.time, match.endTime)}
-      </p>
-      <p className="price">{priceText(match)}</p>
-      <p className="meta">Organização: {match.organizerName}</p>
-      <p className="meta">
-        {match.confirmedCount} de {match.maxPlayers} confirmados · mínimo de{" "}
-        {match.minPlayers}
-      </p>
+      <section className={`panel summary${tone}`}>
+        <div className="card-header">
+          <p className="eyebrow">{match.sportName}</p>
+          <span className={badgeClass}>{badge}</span>
+        </div>
+        <h1>{match.location}</h1>
+        <p>
+          {formatLongDate(match.date)},{" "}
+          {formatTimeRange(match.time, match.endTime)}
+        </p>
+        <p className="price">{priceText(match)}</p>
+        <p className="meta">Organização: {match.organizerName}</p>
+        <p className="meta">
+          {match.confirmedCount} de {match.maxPlayers} confirmados · mínimo de{" "}
+          {match.minPlayers}
+        </p>
+        <Occupancy
+          confirmed={match.confirmedCount}
+          max={match.maxPlayers}
+          cancelled={cancelled}
+        />
+        {match.inviteLink ? (
+          <p>
+            <a className="text-link" href={match.inviteLink} target="_blank" rel="noopener noreferrer">
+              Abrir conversa do grupo
+            </a>
+          </p>
+        ) : null}
+      </section>
       {match.status === "cancelled" ? (
         <Alert>Esta partida foi cancelada.</Alert>
-      ) : null}
-      {match.inviteLink ? (
-        <p>
-          <a href={match.inviteLink} target="_blank" rel="noopener noreferrer">
-            Abrir conversa do grupo
-          </a>
-        </p>
       ) : null}
       {error ? <Alert>{error}</Alert> : null}
       {message ? <Alert kind="ok">{message}</Alert> : null}
@@ -217,7 +230,6 @@ export function MatchPage() {
           ))}
         </ul>
       </section>
-      <p className="meta">{formatDate(match.date)}</p>
     </article>
   );
 }

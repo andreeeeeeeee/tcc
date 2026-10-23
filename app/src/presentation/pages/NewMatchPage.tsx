@@ -71,11 +71,12 @@ export function NewMatchPage() {
 
   return (
     <section>
+      <p className="eyebrow">Organizar</p>
       <h1>Nova partida</h1>
       <p className="intro">
         Defina local, horário, vagas e como o valor será dividido.
       </p>
-      <form className="grid" onSubmit={onSubmit}>
+      <form className="panel panel-brand grid" onSubmit={onSubmit}>
         <Field label="Esporte">
           <select
             value={sportId}

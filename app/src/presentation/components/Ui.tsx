@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { formatDate, formatTimeRange, priceText } from '../../domain/format'
 import type { MatchSummary } from '../../domain/types'
@@ -26,14 +26,39 @@ export function Alert({ children, kind = 'error' }: { children: ReactNode; kind?
   return <div className={kind === 'ok' ? 'alert alert-ok' : 'alert'} role="status">{children}</div>
 }
 
-export function MatchCard({ match }: { match: MatchSummary }) {
-  const full = match.status === 'open' && match.confirmedCount >= match.maxPlayers
-  const badge = match.status === 'cancelled' ? 'Cancelada' : full ? 'Lotada' : 'Aberta'
-  const badgeClass = match.status === 'cancelled' ? 'badge badge-cancelled' : full ? 'badge badge-full' : 'badge'
+export function Occupancy({
+  confirmed,
+  max,
+  cancelled = false,
+}: {
+  confirmed: number
+  max: number
+  cancelled?: boolean
+}) {
+  const ratio = max > 0 ? Math.min(100, Math.round((confirmed / max) * 100)) : 0
+  const full = !cancelled && confirmed >= max
+  const tone = cancelled ? 'cancelled' : full ? 'full' : ''
   return (
-    <Link className="card" to={`/matches/${match.id}`}>
+    <div
+      className={`occupancy${tone ? ` ${tone}` : ''}`}
+      style={{ '--fill': `${cancelled ? 100 : ratio}%` } as CSSProperties}
+      aria-hidden="true"
+    >
+      <span />
+    </div>
+  )
+}
+
+export function MatchCard({ match }: { match: MatchSummary }) {
+  const cancelled = match.status === 'cancelled'
+  const full = !cancelled && match.confirmedCount >= match.maxPlayers
+  const badge = cancelled ? 'Cancelada' : full ? 'Lotada' : 'Aberta'
+  const badgeClass = cancelled ? 'badge badge-cancelled' : full ? 'badge badge-full' : 'badge'
+  const tone = cancelled ? 'is-cancelled' : full ? 'is-full' : ''
+  return (
+    <Link className={`card${tone ? ` ${tone}` : ''}`} to={`/matches/${match.id}`}>
       <div className="card-header">
-        <span className="meta">{match.sportName}</span>
+        <span className="eyebrow">{match.sportName}</span>
         <span className={badgeClass}>{badge}</span>
       </div>
       <h2>{match.location}</h2>
@@ -43,6 +68,7 @@ export function MatchCard({ match }: { match: MatchSummary }) {
       <p className="meta">
         {match.confirmedCount} de {match.maxPlayers} vagas · mínimo {match.minPlayers}
       </p>
+      <Occupancy confirmed={match.confirmedCount} max={match.maxPlayers} cancelled={cancelled} />
       <p className="price">{priceText(match)}</p>
     </Link>
   )

@@ -32,9 +32,11 @@ export function AdminPage() {
 
   return (
     <section>
+      <p className="eyebrow">Administração</p>
       <h1>Usuários</h1>
       <p className="intro">A exclusão remove a conta e o histórico, e cancela as partidas abertas da pessoa.</p>
       {error ? <Alert>{error}</Alert> : null}
+      <div className="stack">
       {users.map((user) => (
         <article key={user.id} className="card">
           <div className="card-header">
@@ -55,6 +57,7 @@ export function AdminPage() {
           ) : <p className="meta">Esta é a sua conta. Exclua pelo perfil.</p>}
         </article>
       ))}
+      </div>
     </section>
   )
 }

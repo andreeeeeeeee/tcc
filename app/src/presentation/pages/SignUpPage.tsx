@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { cityLabel } from '../../infrastructure/notifications/NotificationListener'
+import { BrandIcon } from '../components/Icons'
 import { Alert, Button, Field } from '../components/Ui'
 import { useApp } from '../context/AppContext'
 
@@ -36,10 +37,19 @@ export function SignUpPage() {
   }
 
   return (
-    <section>
-      <h1>Criar conta</h1>
-      <p className="intro">Nome, celular, e-mail, senha e cidade. A conta já entra no aplicativo.</p>
-      <form className="grid" onSubmit={onSubmit}>
+    <section className="auth">
+      <div className="panel panel-brand">
+        <div className="auth-brand">
+          <span className="brand-icon">
+            <BrandIcon />
+          </span>
+          <div>
+            <p className="eyebrow">Partidas em Rio Grande</p>
+            <h1>Criar conta</h1>
+          </div>
+        </div>
+        <p className="intro">Nome, celular, e-mail, senha e cidade. A conta já entra no aplicativo.</p>
+        <form className="grid" onSubmit={onSubmit}>
         <Field label="Nome">
           <input required value={name} onChange={(event) => setName(event.target.value)} />
         </Field>
@@ -61,8 +71,9 @@ export function SignUpPage() {
         </Field>
         {error ? <Alert>{error}</Alert> : null}
         <Button type="submit" block disabled={submitting}>{submitting ? 'Salvando...' : 'Cadastrar'}</Button>
-      </form>
-      <p className="meta">Já tem conta? <Link to="/login">Entrar</Link></p>
+        </form>
+        <p className="meta auth-switch">Já tem conta? <Link to="/login">Entrar</Link></p>
+      </div>
     </section>
   )
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { NavLink, Outlet, Navigate } from "react-router-dom";
+import { NavLink, Outlet, Navigate, useLocation } from "react-router-dom";
 import {
   BellIcon,
   BrandIcon,
@@ -12,6 +12,7 @@ import { useApp } from "../context/AppContext";
 
 export function Layout() {
   const { session, unreadCount } = useApp();
+  const location = useLocation();
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -24,9 +25,13 @@ export function Layout() {
             <span>Partidas em Rio Grande</span>
           </span>
         </NavLink>
-        {!session ? <NavLink to="/login">Entrar</NavLink> : null}
+        {!session ? (
+          <NavLink className="button button-secondary" to="/login">
+            Entrar
+          </NavLink>
+        ) : null}
       </header>
-      <main className="content">
+      <main className="content" key={location.pathname}>
         <Outlet />
       </main>
       {session ? (
@@ -41,7 +46,9 @@ export function Layout() {
               <NavLink to="/calendar">{CalendarIcon()}Calendário</NavLink>
             </li>
             <li>
-              <NavLink to="/matches/new">{PlusIcon()}Criar</NavLink>
+              <NavLink className="nav-create" to="/matches/new">
+                {PlusIcon()}Criar
+              </NavLink>
             </li>
             <li>
               <NavLink to="/notifications">

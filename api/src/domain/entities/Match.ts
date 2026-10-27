@@ -1,8 +1,7 @@
 import { BusinessRuleError } from '../errors/Errors'
 
 export type MatchStatus = 'open' | 'cancelled'
-export type PriceType = 'fixed' | 'variable'
-
+export type PriceType = 'fixed' | 'variable' | 'free'
 export interface NewMatchData {
   organizerId: number
   sportId: number
@@ -76,7 +75,7 @@ export class Match {
     }
 
     if (data.priceType === 'fixed') {
-      if (data.pricePerPerson == null || data.pricePerPerson <= 0) {
+      if (data.pricePerPerson == null || data.pricePerPerson < 0) {
         throw new BusinessRuleError('Informe quanto cada pessoa paga.')
       }
       return {
@@ -88,15 +87,24 @@ export class Match {
       }
     }
 
-    if (data.totalPrice == null || data.totalPrice <= 0) {
-      throw new BusinessRuleError('Informe o valor total do agendamento.')
+    if (data.priceType === 'variable') {
+      if (data.totalPrice == null || data.totalPrice < 0) {
+        throw new BusinessRuleError('Informe o valor total do agendamento.')
+      }
+      return {
+        ...data,
+        location,
+        inviteLink: link,
+        totalPrice: roundMoney(data.totalPrice),
+        pricePerPerson: null,
+      }
     }
 
     return {
       ...data,
       location,
       inviteLink: link,
-      totalPrice: roundMoney(data.totalPrice),
+      totalPrice: null,
       pricePerPerson: null,
     }
   }

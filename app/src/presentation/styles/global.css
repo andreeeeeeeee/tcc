@@ -676,7 +676,8 @@ button.notice-item {
 }
 .panel-brand {
   background:
-    linear-gradient(90deg, var(--green), #14956a 62%, var(--orange)) top / 100% 6px no-repeat,
+    linear-gradient(90deg, var(--green), #14956a 62%, var(--orange)) top / 100%
+      6px no-repeat,
     var(--surface);
   padding-top: 22px;
 }
@@ -852,7 +853,7 @@ button.notice-item {
 }
 .option-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 8px;
 }
 .option {

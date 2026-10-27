@@ -7,8 +7,10 @@ export function SearchPage() {
   const { sports, search, version } = useApp()
   const [sportId, setSportId] = useState('')
   const [location, setLocation] = useState('')
-  const [date, setDate] = useState('')
-  const [time, setTime] = useState('')
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
+  const [startTime, setStartTime] = useState('')
+  const [endTime, setEndTime] = useState('')
   const [price, setPrice] = useState('')
   const [matches, setMatches] = useState<MatchSummary[]>([])
   const [error, setError] = useState('')
@@ -18,8 +20,10 @@ export function SearchPage() {
     search({
       sportId: sportId ? Number(sportId) : undefined,
       location: location || undefined,
-      date: date || undefined,
-      time: time || undefined,
+      startDate: startDate || undefined,
+      endDate: endDate || undefined,
+      startTime: startTime || undefined,
+      endTime: endTime || undefined,
       price: price ? Number(price) : undefined,
     })
       .then((list) => {
@@ -31,7 +35,7 @@ export function SearchPage() {
     return () => {
       active = false
     }
-  }, [search, version, sportId, location, date, time, price])
+  }, [search, version, sportId, location, startDate, endDate, startTime, endTime, price])
 
   return (
     <section>
@@ -52,11 +56,17 @@ export function SearchPage() {
           <Field label="Local">
             <input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Ginásio, quadra, bairro" />
           </Field>
-          <Field label="Data">
-            <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+          <Field label="Data inicial">
+            <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
+          </Field>
+          <Field label="Data final">
+            <input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} />
           </Field>
           <Field label="A partir das">
-            <input type="time" value={time} onChange={(event) => setTime(event.target.value)} />
+            <input type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} />
+          </Field>
+          <Field label="Até as">
+            <input type="time" value={endTime} onChange={(event) => setEndTime(event.target.value)} />
           </Field>
           <Field label="Até quanto por pessoa" hint="No valor variável, compara o mínimo por pessoa.">
             <input type="number" min="0" step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="20" />

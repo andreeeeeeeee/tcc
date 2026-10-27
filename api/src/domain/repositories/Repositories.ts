@@ -8,8 +8,10 @@ import type { User, UserRole } from '../entities/User'
 export interface MatchFilter {
   sportId?: number
   location?: string
-  date?: string
-  time?: string
+  startDate?: string
+  endDate?: string
+  startTime?: string
+  endTime?: string
   price?: number
 }
 

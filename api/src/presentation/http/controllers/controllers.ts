@@ -102,8 +102,10 @@ export class MatchController {
       await this.searchMatches.execute({
         sportId: filter.sportId,
         location: filter.location,
-        date: filter.date,
-        time: filter.time,
+        startDate: filter.startDate,
+        endDate: filter.endDate,
+        startTime: filter.startTime,
+        endTime: filter.endTime,
         price: filter.price,
       }),
     )

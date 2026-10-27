@@ -28,11 +28,14 @@ export function describeMatch(sportName: string, location: string, date: string,
 }
 
 export function priceText(match: {
-  priceType: 'fixed' | 'variable'
+  priceType: 'fixed' | 'variable' | 'free'
   pricePerPerson: number | null
   minPrice: number | null
   maxPrice: number | null
 }): string {
+  if (match.priceType === 'free') {
+    return 'Gratuito'
+  }
   if (match.priceType === 'fixed' && match.pricePerPerson != null) {
     return `${formatMoney(match.pricePerPerson)} por pessoa`
   }

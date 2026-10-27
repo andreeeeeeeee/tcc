@@ -1,9 +1,15 @@
-import { and, asc, eq, gte, ilike, isNotNull, ne, or } from 'drizzle-orm'
+import { and, asc, eq, gte, ilike, isNotNull, lte, ne, or, sql } from 'drizzle-orm'
 import { Match, type NewMatchData } from '../../../domain/entities/Match'
 import type { MatchFilter, MatchRepository } from '../../../domain/repositories/Repositories'
 import { db } from '../client'
 import { mapMatch } from '../mappers'
 import { matches, registrations } from '../schema'
+
+function currentLocalTimestamp(): string {
+  const now = new Date()
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
+}
 
 function matchValues(data: NewMatchData) {
   return {
@@ -50,11 +56,16 @@ export class MatchesDrizzle implements MatchRepository {
   }
 
   async search(filter: MatchFilter): Promise<Match[]> {
-    const conditions = [eq(matches.status, 'open')]
+    const conditions = [
+      eq(matches.status, 'open'),
+      sql`(${matches.date} + ${matches.endTime}) >= ${currentLocalTimestamp()}::timestamp`,
+    ]
     if (filter.sportId) conditions.push(eq(matches.sportId, filter.sportId))
     if (filter.location) conditions.push(ilike(matches.location, `%${filter.location}%`))
-    if (filter.date) conditions.push(eq(matches.date, filter.date))
-    if (filter.time) conditions.push(gte(matches.time, `${filter.time}:00`))
+    if (filter.startDate) conditions.push(gte(matches.date, filter.startDate))
+    if (filter.endDate) conditions.push(lte(matches.date, filter.endDate))
+    if (filter.startTime) conditions.push(gte(matches.time, `${filter.startTime}:00`))
+    if (filter.endTime) conditions.push(lte(matches.time, `${filter.endTime}:00`))
 
     const rows = await db
       .select()

@@ -28,9 +28,9 @@ export const createMatchSchema = z.object({
   endTime: z.string().regex(/^\d{2}:\d{2}$/, 'Horário inválido.'),
   minPlayers: z.number().int().positive('A quantidade mínima deve ser pelo menos 1.'),
   maxPlayers: z.number().int().positive('A quantidade máxima deve ser pelo menos 1.'),
-  priceType: z.enum(['fixed', 'variable']),
-  totalPrice: z.number().positive().nullable().optional(),
-  pricePerPerson: z.number().positive().nullable().optional(),
+  priceType: z.enum(['fixed', 'variable', 'free']),
+  totalPrice: z.number().min(0, 'O valor não pode ser negativo.').nullable().optional(),
+  pricePerPerson: z.number().min(0, 'O valor não pode ser negativo.').nullable().optional(),
   inviteLink: z.string().trim().max(500).nullable().optional(),
   joining: z.boolean().optional(),
 })
@@ -44,16 +44,22 @@ export const joinMatchSchema = z.object({
   asWaitlist: z.boolean().optional(),
 })
 
+const optionalDate = z.preprocess(
+  (value) => (value === '' ? undefined : value),
+  z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida.').optional(),
+)
+
+const optionalTime = z.preprocess(
+  (value) => (value === '' ? undefined : value),
+  z.string().regex(/^\d{2}:\d{2}$/, 'Horário inválido.').optional(),
+)
+
 export const searchSchema = z.object({
   sportId: z.preprocess((value) => (value === '' ? undefined : value), z.coerce.number().int().positive().optional()),
   location: optionalText,
-  date: z.preprocess(
-    (value) => (value === '' ? undefined : value),
-    z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida.').optional(),
-  ),
-  time: z.preprocess(
-    (value) => (value === '' ? undefined : value),
-    z.string().regex(/^\d{2}:\d{2}$/, 'Horário inválido.').optional(),
-  ),
-  price: z.preprocess((value) => (value === '' ? undefined : value), z.coerce.number().positive().optional()),
+  startDate: optionalDate,
+  endDate: optionalDate,
+  startTime: optionalTime,
+  endTime: optionalTime,
+  price: z.preprocess((value) => (value === '' ? undefined : value), z.coerce.number().min(0).optional()),
 })

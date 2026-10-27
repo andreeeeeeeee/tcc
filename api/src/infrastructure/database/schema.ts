@@ -66,7 +66,7 @@ export const matches = pgTable(
   },
   (table) => [
     check('match_status', sql`${table.status} in ('open', 'cancelled')`),
-    check('match_price_type', sql`${table.priceType} in ('fixed', 'variable')`),
+    check('match_price_type', sql`${table.priceType} in ('fixed', 'variable', 'free')`),
     check('match_player_counts', sql`${table.minPlayers} >= 1 and ${table.maxPlayers} >= ${table.minPlayers}`),
     check('match_times', sql`${table.endTime} > ${table.time}`),
     check(
@@ -75,6 +75,8 @@ export const matches = pgTable(
         (${table.priceType} = 'fixed' and ${table.pricePerPerson} is not null and ${table.totalPrice} is null)
         or
         (${table.priceType} = 'variable' and ${table.totalPrice} is not null and ${table.pricePerPerson} is null)
+        or
+        (${table.priceType} = 'free' and ${table.pricePerPerson} is null and ${table.totalPrice} is null)
       )`,
     ),
   ],

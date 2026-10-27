@@ -38,8 +38,10 @@ export class HttpApi {
     const params = new URLSearchParams()
     if (filter.sportId) params.set('sportId', String(filter.sportId))
     if (filter.location) params.set('location', filter.location)
-    if (filter.date) params.set('date', filter.date)
-    if (filter.time) params.set('time', filter.time)
+    if (filter.startDate) params.set('startDate', filter.startDate)
+    if (filter.endDate) params.set('endDate', filter.endDate)
+    if (filter.startTime) params.set('startTime', filter.startTime)
+    if (filter.endTime) params.set('endTime', filter.endTime)
     if (filter.price != null) params.set('price', String(filter.price))
     const query = params.size ? `?${params}` : ''
     return this.request(`/matches${query}`)

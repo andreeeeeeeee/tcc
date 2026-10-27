@@ -138,12 +138,8 @@
           "name": "match_organizer_id_users_user_id_fk",
           "tableFrom": "match",
           "tableTo": "users",
-          "columnsFrom": [
-            "organizer_id"
-          ],
-          "columnsTo": [
-            "user_id"
-          ],
+          "columnsFrom": ["organizer_id"],
+          "columnsTo": ["user_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -151,12 +147,8 @@
           "name": "match_sport_id_sport_sport_id_fk",
           "tableFrom": "match",
           "tableTo": "sport",
-          "columnsFrom": [
-            "sport_id"
-          ],
-          "columnsTo": [
-            "sport_id"
-          ],
+          "columnsFrom": ["sport_id"],
+          "columnsTo": ["sport_id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -171,7 +163,7 @@
         },
         "match_price_type": {
           "name": "match_price_type",
-          "value": "\"match\".\"price_type\" in ('fixed', 'variable')"
+          "value": "\"match\".\"price_type\" in ('fixed', 'variable', 'free')"
         },
         "match_player_counts": {
           "name": "match_player_counts",
@@ -183,7 +175,7 @@
         },
         "match_price": {
           "name": "match_price",
-          "value": "(\n        (\"match\".\"price_type\" = 'fixed' and \"match\".\"price_per_person\" is not null and \"match\".\"total_price\" is null)\n        or\n        (\"match\".\"price_type\" = 'variable' and \"match\".\"total_price\" is not null and \"match\".\"price_per_person\" is null)\n      )"
+          "value": "(\n        (\"match\".\"price_type\" = 'fixed' and \"match\".\"price_per_person\" is not null and \"match\".\"total_price\" is null)\n        or\n        (\"match\".\"price_type\" = 'variable' and \"match\".\"total_price\" is not null and \"match\".\"price_per_person\" is null)\n        or\n        (\"match\".\"price_type\" = 'free' and \"match\".\"price_per_person\" is null and \"match\".\"total_price\" is null)\n      )"
         }
       },
       "isRLSEnabled": false
@@ -243,12 +235,8 @@
           "name": "notification_user_id_users_user_id_fk",
           "tableFrom": "notification",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["user_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -256,12 +244,8 @@
           "name": "notification_match_id_match_match_id_fk",
           "tableFrom": "notification",
           "tableTo": "match",
-          "columnsFrom": [
-            "match_id"
-          ],
-          "columnsTo": [
-            "match_id"
-          ],
+          "columnsFrom": ["match_id"],
+          "columnsTo": ["match_id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -325,12 +309,8 @@
           "name": "registration_user_id_users_user_id_fk",
           "tableFrom": "registration",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["user_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -338,12 +318,8 @@
           "name": "registration_match_id_match_match_id_fk",
           "tableFrom": "registration",
           "tableTo": "match",
-          "columnsFrom": [
-            "match_id"
-          ],
-          "columnsTo": [
-            "match_id"
-          ],
+          "columnsFrom": ["match_id"],
+          "columnsTo": ["match_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -383,9 +359,7 @@
         "sport_name_unique": {
           "name": "sport_name_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "name"
-          ]
+          "columns": ["name"]
         }
       },
       "policies": {},
@@ -452,12 +426,8 @@
           "name": "users_city_id_city_city_id_fk",
           "tableFrom": "users",
           "tableTo": "city",
-          "columnsFrom": [
-            "city_id"
-          ],
-          "columnsTo": [
-            "city_id"
-          ],
+          "columnsFrom": ["city_id"],
+          "columnsTo": ["city_id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -467,9 +437,7 @@
         "users_email_unique": {
           "name": "users_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},

@@ -1,7 +1,7 @@
 export type UserRole = 'user' | 'admin'
 export type MatchStatus = 'open' | 'cancelled'
 export type RegistrationStatus = 'confirmed' | 'waitlist' | 'cancelled'
-export type PriceType = 'fixed' | 'variable'
+export type PriceType = 'fixed' | 'variable' | 'free'
 export type NotificationType = 'match_cancelled' | 'withdrawal' | 'spot_available'
 export type CalendarRole = 'organizer' | 'confirmed' | 'waitlist'
 
@@ -75,8 +75,10 @@ export interface Notification {
 export interface MatchFilter {
   sportId?: number
   location?: string
-  date?: string
-  time?: string
+  startDate?: string
+  endDate?: string
+  startTime?: string
+  endTime?: string
   price?: number
 }
 

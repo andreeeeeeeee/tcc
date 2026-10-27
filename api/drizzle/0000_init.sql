@@ -21,13 +21,15 @@ CREATE TABLE "match" (
 	"status" varchar(20) DEFAULT 'open' NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "match_status" CHECK ("match"."status" in ('open', 'cancelled')),
-	CONSTRAINT "match_price_type" CHECK ("match"."price_type" in ('fixed', 'variable')),
+	CONSTRAINT "match_price_type" CHECK ("match"."price_type" in ('fixed', 'variable', 'free')),
 	CONSTRAINT "match_player_counts" CHECK ("match"."min_players" >= 1 and "match"."max_players" >= "match"."min_players"),
 	CONSTRAINT "match_times" CHECK ("match"."end_time" > "match"."start_time"),
 	CONSTRAINT "match_price" CHECK ((
         ("match"."price_type" = 'fixed' and "match"."price_per_person" is not null and "match"."total_price" is null)
         or
         ("match"."price_type" = 'variable' and "match"."total_price" is not null and "match"."price_per_person" is null)
+        or
+        ("match"."price_type" = 'free' and "match"."price_per_person" is null and "match"."total_price" is null)
       ))
 );
 --> statement-breakpoint

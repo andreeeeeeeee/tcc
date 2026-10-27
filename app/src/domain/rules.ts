@@ -1,6 +1,6 @@
 import type { PriceType } from './types'
 
-export class RuleError extends Error {}
+export class RuleError extends Error { }
 
 export function roundMoney(amount: number): number {
   return Math.round((amount + Number.EPSILON) * 100) / 100
@@ -73,16 +73,19 @@ export class MatchRules {
     }
 
     if (data.priceType === 'fixed') {
-      if (data.pricePerPerson == null || data.pricePerPerson <= 0) {
+      if (data.pricePerPerson == null || data.pricePerPerson < 0) {
         throw new RuleError('Informe quanto cada pessoa paga.')
       }
       return { ...data, location, inviteLink: link, pricePerPerson: roundMoney(data.pricePerPerson), totalPrice: null }
     }
 
-    if (data.totalPrice == null || data.totalPrice <= 0) {
-      throw new RuleError('Informe o valor total do agendamento.')
+    if (data.priceType === 'variable') {
+      if (data.totalPrice == null || data.totalPrice < 0) {
+        throw new RuleError('Informe o valor total do agendamento.')
+      }
+      return { ...data, location, inviteLink: link, totalPrice: roundMoney(data.totalPrice), pricePerPerson: null }
     }
-    return { ...data, location, inviteLink: link, totalPrice: roundMoney(data.totalPrice), pricePerPerson: null }
+    return { ...data, location, inviteLink: link, totalPrice: null, pricePerPerson: null }
   }
 }
 

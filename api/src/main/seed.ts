@@ -160,8 +160,7 @@ async function main() {
         endTime: '22:30',
         minPlayers: 7,
         maxPlayers: 10,
-        priceType: 'variable',
-        totalPrice: '150.00',
+        priceType: 'free',
         status: 'cancelled',
       },
     ]).returning()

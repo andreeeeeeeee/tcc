@@ -22,7 +22,7 @@ export function NewMatchPage() {
   const [endTime, setEndTime] = useState("21:00");
   const [minPlayers, setMinPlayers] = useState("8");
   const [maxPlayers, setMaxPlayers] = useState("10");
-  const [priceType, setPriceType] = useState<PriceType>("variable");
+  const [priceType, setPriceType] = useState<PriceType>("free");
   const [amount, setAmount] = useState("");
   const [inviteLink, setInviteLink] = useState("");
   const [joining, setJoining] = useState(true);
@@ -188,6 +188,18 @@ export function NewMatchPage() {
               <input
                 type="radio"
                 name="priceType"
+                checked={priceType === "free"}
+                onChange={() => setPriceType("free")}
+              />
+              <span>
+                <strong>Gratuito</strong>
+                <small>Não há custo para participar</small>
+              </span>
+            </label>
+            <label className="option">
+              <input
+                type="radio"
+                name="priceType"
                 checked={priceType === "fixed"}
                 onChange={() => setPriceType("fixed")}
               />
@@ -210,22 +222,24 @@ export function NewMatchPage() {
             </label>
           </div>
         </fieldset>
-        <Field
-          label={
-            priceType === "fixed"
-              ? "Quanto cada pessoa paga"
-              : "Valor total do agendamento"
-          }
-        >
-          <input
-            type="number"
-            min="0.01"
-            step="0.01"
-            required
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
-          />
-        </Field>
+        {priceType !== "free" && (
+          <Field
+            label={
+              priceType === "fixed"
+                ? "Quanto cada pessoa paga"
+                : "Valor total do agendamento"
+            }
+          >
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              required
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+            />
+          </Field>
+        )}
         <Field label="Link do grupo" hint="Opcional. WhatsApp ou Telegram.">
           <input
             value={inviteLink}

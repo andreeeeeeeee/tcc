@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
-import { NavLink, Outlet, Navigate, useLocation } from "react-router-dom";
+import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
+import { useApp } from "../context/AppContext";
 import {
   BellIcon,
-  BrandIcon,
   CalendarIcon,
   PlusIcon,
   ProfileIcon,
   SearchIcon,
 } from "./Icons";
-import { useApp } from "../context/AppContext";
 
 export function Layout() {
   const { session, unreadCount } = useApp();
@@ -17,11 +16,9 @@ export function Layout() {
     <div className="app-shell">
       <header className="topbar">
         <NavLink className="brand" to="/">
-          <span className="brand-icon">
-            <BrandIcon />
-          </span>
+          <span className="brand-icon">{/* <BrandIcon /> */}</span>
           <span>
-            <strong>TCC</strong>
+            {/* <strong>TCC</strong> */}
             <span>Partidas em Rio Grande</span>
           </span>
         </NavLink>

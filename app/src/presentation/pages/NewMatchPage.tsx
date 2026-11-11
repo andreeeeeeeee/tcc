@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { todayIso } from "../../domain/format";
+import { normalizeInviteLink } from "../../domain/inviteLink";
 import {
   recurrenceDates,
   type RecurrenceInterval,
@@ -50,7 +51,7 @@ export function NewMatchPage() {
         priceType,
         totalPrice: priceType === "variable" ? value : null,
         pricePerPerson: priceType === "fixed" ? value : null,
-        inviteLink: inviteLink.trim() || null,
+        inviteLink: normalizeInviteLink(inviteLink),
         joining,
       };
       if (recurring) recurrenceDates(date, until, interval);
@@ -240,7 +241,7 @@ export function NewMatchPage() {
             />
           </Field>
         )}
-        <Field label="Link do grupo" hint="Opcional. WhatsApp ou Telegram.">
+        <Field label="Link do grupo" hint="Opcional. Convite de grupo do WhatsApp ou do Telegram.">
           <input
             value={inviteLink}
             onChange={(event) => setInviteLink(event.target.value)}

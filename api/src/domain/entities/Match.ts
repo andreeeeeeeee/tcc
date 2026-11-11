@@ -1,4 +1,5 @@
 import { BusinessRuleError } from '../errors/Errors'
+import { normalizeInviteLink } from '../inviteLink'
 
 export type MatchStatus = 'open' | 'cancelled'
 export type PriceType = 'fixed' | 'variable' | 'free'
@@ -69,10 +70,7 @@ export class Match {
       throw new BusinessRuleError('A quantidade máxima deve ser maior ou igual à mínima, com pelo menos 1 participante.')
     }
 
-    const link = data.inviteLink?.trim() || null
-    if (link && !/^https?:\/\/\S+$/.test(link)) {
-      throw new BusinessRuleError('O link de convite deve começar com http:// ou https://.')
-    }
+    const link = normalizeInviteLink(data.inviteLink)
 
     if (data.priceType === 'fixed') {
       if (data.pricePerPerson == null || data.pricePerPerson < 0) {

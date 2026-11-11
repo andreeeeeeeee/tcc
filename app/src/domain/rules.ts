@@ -1,3 +1,4 @@
+import { normalizeInviteLink } from './inviteLink'
 import type { PriceType } from './types'
 
 export class RuleError extends Error { }
@@ -67,9 +68,11 @@ export class MatchRules {
       throw new RuleError('A quantidade máxima deve ser maior ou igual à mínima, com pelo menos 1 participante.')
     }
 
-    const link = data.inviteLink?.trim() || null
-    if (link && !/^https?:\/\/\S+$/.test(link)) {
-      throw new RuleError('O link de convite deve começar com http:// ou https://.')
+    let link: string | null
+    try {
+      link = normalizeInviteLink(data.inviteLink)
+    } catch (error) {
+      throw new RuleError(error instanceof Error ? error.message : 'O link de convite deve ser um convite de grupo do WhatsApp ou do Telegram.')
     }
 
     if (data.priceType === 'fixed') {

@@ -5,6 +5,7 @@ import {
   formatTimeRange,
   priceText,
 } from "../../domain/format";
+import { inviteLinkHref } from "../../domain/inviteLink";
 import type { MatchDetail } from "../../domain/types";
 import { registrationLabel } from "../../infrastructure/notifications/NotificationListener";
 import { Alert, Button, Occupancy } from "../components/Ui";
@@ -80,6 +81,7 @@ export function MatchPage() {
     session &&
     match.status === "open" &&
     (session.id === match.organizerId || session.role === "admin");
+  const groupLink = inviteLinkHref(match.inviteLink);
 
   return (
     <article>
@@ -104,9 +106,9 @@ export function MatchPage() {
           max={match.maxPlayers}
           cancelled={cancelled}
         />
-        {match.inviteLink ? (
+        {groupLink ? (
           <p>
-            <a className="text-link" href={match.inviteLink} target="_blank" rel="noopener noreferrer">
+            <a className="text-link" href={groupLink} target="_blank" rel="noopener noreferrer">
               Abrir conversa do grupo
             </a>
           </p>

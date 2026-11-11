@@ -108,7 +108,7 @@ async function main() {
         maxPlayers: 10,
         priceType: 'variable',
         totalPrice: '200.00',
-        inviteLink: 'https://chat.whatsapp.com/exemplo',
+        inviteLink: 'https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv',
         status: 'open',
       },
       {

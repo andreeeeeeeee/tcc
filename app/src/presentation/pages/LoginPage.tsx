@@ -3,11 +3,11 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Alert, Button, Field } from "../components/Ui";
 import { useApp } from "../context/AppContext";
 
-const ACCOUNTS = [
-  { name: "Ana Costa", email: "ana@email.com" },
-  { name: "Bruno Lima", email: "bruno@email.com" },
-  { name: "Marina Admin", email: "admin@email.com" },
-];
+// const ACCOUNTS = [
+//   { name: "Ana Costa", email: "ana@email.com" },
+//   { name: "Bruno Lima", email: "bruno@email.com" },
+//   { name: "Marina Admin", email: "admin@email.com" },
+// ];
 
 export function LoginPage() {
   const { session, signIn } = useApp();

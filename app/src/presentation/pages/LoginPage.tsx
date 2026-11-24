@@ -47,9 +47,9 @@ export function LoginPage() {
             <h1>Entrar</h1>
           </div>
         </div>
-        <p className="intro">
+        {/* <p className="intro">
           Use uma conta de demonstração. A senha de todas é senha123.
-        </p>
+        </p> */}
         {/* <div className="chips">
           {ACCOUNTS.map((account) => (
             <button

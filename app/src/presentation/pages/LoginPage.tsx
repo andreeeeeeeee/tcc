@@ -50,7 +50,7 @@ export function LoginPage() {
         <p className="intro">
           Use uma conta de demonstração. A senha de todas é senha123.
         </p>
-        <div className="chips">
+        {/* <div className="chips">
           {ACCOUNTS.map((account) => (
             <button
               key={account.email}
@@ -65,7 +65,7 @@ export function LoginPage() {
               {account.name}
             </button>
           ))}
-        </div>
+        </div> */}
         <form className="grid" onSubmit={onSubmit}>
           <Field label="E-mail">
             <input

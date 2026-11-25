@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { Alert, Button, Field } from "../components/Ui";
+import { Alert, Button, Field, PasswordField } from "../components/Ui";
 import { useApp } from "../context/AppContext";
 
 // const ACCOUNTS = [
@@ -75,14 +75,12 @@ export function LoginPage() {
               onChange={(event) => setEmail(event.target.value)}
             />
           </Field>
-          <Field label="Senha">
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </Field>
+          <PasswordField
+            label="Senha"
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
           {error ? <Alert>{error}</Alert> : null}
           <Button type="submit" block disabled={submitting}>
             {submitting ? "Entrando..." : "Entrar"}

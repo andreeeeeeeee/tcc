@@ -1,7 +1,8 @@
-import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
+import { useId, useState, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { formatDate, formatTimeRange, priceText } from '../../domain/format'
 import type { MatchSummary } from '../../domain/types'
+import { EyeIcon, EyeOffIcon } from './Icons'
 
 export function Button({
   variant = 'primary',
@@ -19,6 +20,35 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
       {children}
       {hint ? <small>{hint}</small> : null}
     </label>
+  )
+}
+
+export function PasswordField({
+  label,
+  hint,
+  id,
+  ...inputProps
+}: { label: string; hint?: string } & Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  const [visible, setVisible] = useState(false)
+  const generatedId = useId()
+  const inputId = id ?? generatedId
+  return (
+    <div className="field">
+      <label htmlFor={inputId}>{label}</label>
+      <div className="password-wrap">
+        <input {...inputProps} id={inputId} type={visible ? 'text' : 'password'} />
+        <button
+          type="button"
+          className="password-toggle"
+          aria-pressed={visible}
+          aria-label={visible ? 'Esconder senha' : 'Exibir senha'}
+          onClick={() => setVisible((current) => !current)}
+        >
+          {visible ? <EyeOffIcon /> : <EyeIcon />}
+        </button>
+      </div>
+      {hint ? <small>{hint}</small> : null}
+    </div>
   )
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { cityLabel } from "../../infrastructure/notifications/NotificationListener";
-import { Alert, Button, Field } from "../components/Ui";
+import { Alert, Button, Field, PasswordField } from "../components/Ui";
 import { useApp } from "../context/AppContext";
 
 export function SignUpPage() {
@@ -77,15 +77,14 @@ export function SignUpPage() {
               onChange={(event) => setEmail(event.target.value)}
             />
           </Field>
-          <Field label="Senha" hint="Pelo menos 6 caracteres.">
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </Field>
+          <PasswordField
+            label="Senha"
+            hint="Pelo menos 6 caracteres."
+            required
+            minLength={6}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
           <Field label="Cidade">
             <select
               required

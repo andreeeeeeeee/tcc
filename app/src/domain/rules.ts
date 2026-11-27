@@ -3,8 +3,22 @@ import type { PriceType } from './types'
 
 export class RuleError extends Error { }
 
+const MAX_MONEY_CENTS = 9_999_999_999
+const MAX_PG_INTEGER = 2_147_483_647
+const MONEY_LIMIT_MESSAGE = 'O valor da partida está fora do limite aceito.'
+const PLAYER_LIMIT_MESSAGE = 'A quantidade de participantes está fora do limite aceito.'
+
 export function roundMoney(amount: number): number {
   return Math.round((amount + Number.EPSILON) * 100) / 100
+}
+
+function boundedMoney(amount: number): number {
+  const rounded = roundMoney(amount)
+  const cents = Math.round((rounded + Number.EPSILON) * 100)
+  if (!Number.isFinite(cents) || cents > MAX_MONEY_CENTS) {
+    throw new RuleError(MONEY_LIMIT_MESSAGE)
+  }
+  return rounded
 }
 
 export class PriceCalculation {
@@ -64,6 +78,9 @@ export class MatchRules {
     if (!Number.isInteger(data.minPlayers) || !Number.isInteger(data.maxPlayers)) {
       throw new RuleError('As quantidades de participantes devem ser números inteiros.')
     }
+    if (data.minPlayers > MAX_PG_INTEGER || data.maxPlayers > MAX_PG_INTEGER) {
+      throw new RuleError(PLAYER_LIMIT_MESSAGE)
+    }
     if (data.minPlayers < 1 || data.maxPlayers < data.minPlayers) {
       throw new RuleError('A quantidade máxima deve ser maior ou igual à mínima, com pelo menos 1 participante.')
     }
@@ -79,14 +96,14 @@ export class MatchRules {
       if (data.pricePerPerson == null || data.pricePerPerson < 0) {
         throw new RuleError('Informe quanto cada pessoa paga.')
       }
-      return { ...data, location, inviteLink: link, pricePerPerson: roundMoney(data.pricePerPerson), totalPrice: null }
+      return { ...data, location, inviteLink: link, pricePerPerson: boundedMoney(data.pricePerPerson), totalPrice: null }
     }
 
     if (data.priceType === 'variable') {
       if (data.totalPrice == null || data.totalPrice < 0) {
         throw new RuleError('Informe o valor total do agendamento.')
       }
-      return { ...data, location, inviteLink: link, totalPrice: roundMoney(data.totalPrice), pricePerPerson: null }
+      return { ...data, location, inviteLink: link, totalPrice: boundedMoney(data.totalPrice), pricePerPerson: null }
     }
     return { ...data, location, inviteLink: link, totalPrice: null, pricePerPerson: null }
   }

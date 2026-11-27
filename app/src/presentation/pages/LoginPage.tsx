@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Alert, Button, Field, PasswordField } from "../components/Ui";
 import { useApp } from "../context/AppContext";
@@ -21,7 +21,7 @@ export function LoginPage() {
 
   if (session) return <Navigate to="/" replace />;
 
-  async function onSubmit(event: FormEvent) {
+  async function onSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitting(true);
     setError("");
@@ -41,11 +41,7 @@ export function LoginPage() {
     <section className="auth">
       <div className="panel panel-brand">
         <div className="auth-brand">
-          <span className="brand-icon">{/* <BrandIcon /> */}</span>
-          <div>
-            <p className="eyebrow">Partidas em Rio Grande</p>
-            <h1>Entrar</h1>
-          </div>
+          <h1>Entrar</h1>
         </div>
         {/* <p className="intro">
           Use uma conta de demonstração. A senha de todas é senha123.

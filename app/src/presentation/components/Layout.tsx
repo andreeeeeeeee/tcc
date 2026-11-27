@@ -4,6 +4,7 @@ import { useApp } from "../context/AppContext";
 import {
   BellIcon,
   CalendarIcon,
+  HomeIcon,
   PlusIcon,
   ProfileIcon,
   SearchIcon,
@@ -15,12 +16,8 @@ export function Layout() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <NavLink className="brand" to="/">
-          <span className="brand-icon">{/* <BrandIcon /> */}</span>
-          <span>
-            {/* <strong>TCC</strong> */}
-            <span>Partidas em Rio Grande</span>
-          </span>
+        <NavLink className="brand" to="/" aria-label="Início">
+          <span className="brand-icon"><HomeIcon /></span>
         </NavLink>
         {!session ? (
           <NavLink className="button button-secondary" to="/login">

@@ -62,11 +62,11 @@ export function EyeOffIcon() {
   )
 }
 
-export function BrandIcon() {
+export function HomeIcon() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
-      <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M4 11l8-7 8 7" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M6 10.5V20h12V10.5" fill="none" stroke="currentColor" strokeWidth="2" />
     </svg>
   )
 }

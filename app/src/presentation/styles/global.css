@@ -93,7 +93,6 @@ a {
   justify-content: space-between;
   gap: 12px;
   padding: 16px 0 12px;
-  background: color-mix(in srgb, var(--background) 78%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
   backdrop-filter: blur(14px);
 }
@@ -114,7 +113,7 @@ a {
   color: var(--muted);
   font-size: 0.82rem;
 }
-.brand-icon {
+.brand .brand-icon {
   width: 42px;
   height: 42px;
   border-radius: 14px;
@@ -467,6 +466,11 @@ textarea:focus {
 }
 .filters[open] .grid {
   animation: rise 220ms var(--ease) backwards;
+}
+.filter-range {
+  margin: 0 0 16px;
+  color: var(--muted);
+  line-height: 1.45;
 }
 .chips {
   display: flex;

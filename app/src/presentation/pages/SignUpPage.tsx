@@ -43,11 +43,7 @@ export function SignUpPage() {
     <section className="auth">
       <div className="panel panel-brand">
         <div className="auth-brand">
-          <span className="brand-icon">{/* <BrandIcon /> */}</span>
-          <div>
-            <p className="eyebrow">Partidas em Rio Grande</p>
-            <h1>Criar conta</h1>
-          </div>
+          <h1>Criar conta</h1>
         </div>
         <p className="intro">
           Nome, celular, e-mail, senha e cidade. A conta já entra no aplicativo.

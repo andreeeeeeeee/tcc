@@ -1,14 +1,22 @@
 import { useEffect, useState } from 'react'
+import { dateFromNow, formatDate } from '../../domain/format'
 import { Alert, Field, MatchCard } from '../components/Ui'
 import { useApp } from '../context/AppContext'
 import type { MatchSummary } from '../../domain/types'
+
+function dateRangeLabel(startDate: string, endDate: string): string {
+  if (startDate && endDate) return `Partidas de ${formatDate(startDate)} a ${formatDate(endDate)}`
+  if (endDate) return `Partidas até ${formatDate(endDate)}`
+  if (startDate) return `Partidas a partir de ${formatDate(startDate)}`
+  return 'Partidas sem filtro de data'
+}
 
 export function SearchPage() {
   const { sports, search, version } = useApp()
   const [sportId, setSportId] = useState('')
   const [location, setLocation] = useState('')
   const [startDate, setStartDate] = useState('')
-  const [endDate, setEndDate] = useState('')
+  const [endDate, setEndDate] = useState(() => dateFromNow(30))
   const [startTime, setStartTime] = useState('')
   const [endTime, setEndTime] = useState('')
   const [price, setPrice] = useState('')
@@ -73,6 +81,7 @@ export function SearchPage() {
           </Field>
         </div>
       </details>
+      <p className="filter-range">{dateRangeLabel(startDate, endDate)}</p>
       {error ? <Alert>{error}</Alert> : null}
       {matches.length === 0 ? <p className="empty">Nenhuma partida aberta com esses filtros.</p> : (
         <div className="stack cards">

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { cityLabel } from "../../infrastructure/notifications/NotificationListener";
 import { Alert, Button, Field, PasswordField } from "../components/Ui";
@@ -21,7 +21,7 @@ export function SignUpPage() {
 
   if (session) return <Navigate to="/" replace />;
 
-  async function onSubmit(event: FormEvent) {
+  async function onSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitting(true);
     setError("");

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import {
@@ -13,41 +13,6 @@ import {
 export function Layout() {
   const { session, unreadCount } = useApp();
   const location = useLocation();
-  const navRef = useRef<HTMLElement>(null);
-  const indicatorRef = useRef<HTMLSpanElement>(null);
-  const signedIn = Boolean(session);
-
-  useLayoutEffect(() => {
-    const nav = navRef.current;
-    const indicator = indicatorRef.current;
-    if (!nav || !indicator) return;
-
-    const place = () => {
-      const active = nav.querySelector<HTMLElement>("a.active");
-      if (!active) {
-        indicator.dataset.visible = "false";
-        return;
-      }
-      const navRect = nav.getBoundingClientRect();
-      const rect = active.getBoundingClientRect();
-      const x = rect.left - navRect.left - nav.clientLeft;
-      const y = rect.top - navRect.top - nav.clientTop;
-      indicator.style.width = `${rect.width}px`;
-      indicator.style.height = `${rect.height}px`;
-      indicator.style.transform = `translate(${x}px, ${y}px)`;
-      indicator.dataset.visible = "true";
-    };
-
-    place();
-    const frame = requestAnimationFrame(() => indicator.classList.add("is-ready"));
-    const observer = new ResizeObserver(place);
-    observer.observe(nav);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-    };
-  }, [location.pathname, signedIn]);
-
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -64,8 +29,7 @@ export function Layout() {
         <Outlet />
       </main>
       {session ? (
-        <nav className="nav" aria-label="Principal" ref={navRef}>
-          <span className="nav-indicator" ref={indicatorRef} aria-hidden="true" />
+        <nav className="nav" aria-label="Principal">
           <ul>
             <li>
               <NavLink to="/" end>

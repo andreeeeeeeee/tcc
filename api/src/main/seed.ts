@@ -114,7 +114,7 @@ async function main() {
       {
         organizerId: bruno,
         sportId: await bySport('Voleibol'),
-        location: 'SESI Rio Grande',
+        location: 'SESC Rio Grande',
         date: volleyballDate,
         time: '20:00',
         endTime: '21:30',

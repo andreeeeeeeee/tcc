@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { todayIso } from "../../domain/format";
 import { normalizeInviteLink } from "../../domain/inviteLink";
@@ -24,15 +24,50 @@ export function NewMatchPage() {
   const [minPlayers, setMinPlayers] = useState("8");
   const [maxPlayers, setMaxPlayers] = useState("10");
   const [priceType, setPriceType] = useState<PriceType>("free");
+  const [paidType, setPaidType] = useState<Exclude<PriceType, "free">>("fixed");
   const [amount, setAmount] = useState("");
   const [inviteLink, setInviteLink] = useState("");
   const [joining, setJoining] = useState(true);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const priceRowRef = useRef<HTMLDivElement>(null);
+  const priceIndicatorRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!sportId && sports[0]) setSportId(String(sports[0].id));
   }, [sportId, sports]);
+
+  useLayoutEffect(() => {
+    const row = priceRowRef.current;
+    const indicator = priceIndicatorRef.current;
+    if (!row || !indicator) return;
+
+    const place = () => {
+      const active = row.querySelector<HTMLElement>("input:checked")?.closest<HTMLElement>(".option");
+      if (!active) return;
+      const rowRect = row.getBoundingClientRect();
+      const rect = active.getBoundingClientRect();
+      const x = rect.left - rowRect.left - row.clientLeft;
+      const y = rect.top - rowRect.top - row.clientTop;
+      indicator.style.width = `${rect.width}px`;
+      indicator.style.height = `${rect.height}px`;
+      indicator.style.transform = `translate(${x}px, ${y}px)`;
+    };
+
+    place();
+    const frame = requestAnimationFrame(() => indicator.classList.add("is-ready"));
+    const observer = new ResizeObserver(place);
+    observer.observe(row);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [priceType]);
+
+  function choosePrice(next: PriceType) {
+    if (next !== "free") setPaidType(next);
+    setPriceType(next);
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -98,54 +133,56 @@ export function NewMatchPage() {
             placeholder="Quadra, ginásio ou endereço"
           />
         </Field>
-        <div className="field">
-          <div className="field-head">
-            <label htmlFor="match-date">
-              Data {recurring ? "de início" : ""}
-            </label>
-            <label className="toggle toggle-inline">
-              <span>Recorrente</span>
-              <input
-                type="checkbox"
-                role="switch"
-                checked={recurring}
-                onChange={(event) => setRecurring(event.target.checked)}
-              />
-            </label>
+        <div>
+          <div className="field">
+            <div className="field-head">
+              <label htmlFor="match-date">
+                {recurring ? "Data de início" : "Data"}
+              </label>
+              <label className="toggle toggle-inline">
+                <span>Recorrente</span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={recurring}
+                  onChange={(event) => setRecurring(event.target.checked)}
+                />
+              </label>
+            </div>
+            <input
+              id="match-date"
+              type="date"
+              required
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+            />
           </div>
-          <input
-            id="match-date"
-            type="date"
-            required
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-          />
+          <Reveal open={recurring}>
+            <div className="grid grid-two">
+              <Field label="Data de fim">
+                <input
+                  type="date"
+                  required={recurring}
+                  value={until}
+                  onChange={(event) => setUntil(event.target.value)}
+                />
+              </Field>
+              <Field label="Intervalo">
+                <select
+                  value={interval}
+                  onChange={(event) =>
+                    setInterval(event.target.value as RecurrenceInterval)
+                  }
+                >
+                  <option value="daily">Diário</option>
+                  <option value="weekly">Semanal</option>
+                  <option value="biweekly">Quinzenal</option>
+                  <option value="monthly">Mensal</option>
+                </select>
+              </Field>
+            </div>
+          </Reveal>
         </div>
-        {recurring ? (
-          <div className="grid grid-two">
-            <Field label="Data de fim">
-              <input
-                type="date"
-                required
-                value={until}
-                onChange={(event) => setUntil(event.target.value)}
-              />
-            </Field>
-            <Field label="Intervalo">
-              <select
-                value={interval}
-                onChange={(event) =>
-                  setInterval(event.target.value as RecurrenceInterval)
-                }
-              >
-                <option value="daily">Diário</option>
-                <option value="weekly">Semanal</option>
-                <option value="biweekly">Quinzenal</option>
-                <option value="monthly">Mensal</option>
-              </select>
-            </Field>
-          </div>
-        ) : null}
         <div className="grid grid-two">
           <Field label="Início">
             <input
@@ -182,65 +219,70 @@ export function NewMatchPage() {
             />
           </Field>
         </div>
-        <fieldset className="options">
-          <legend>Valor</legend>
-          <div className="option-row">
-            <label className="option">
-              <input
-                type="radio"
-                name="priceType"
-                checked={priceType === "free"}
-                onChange={() => setPriceType("free")}
-              />
-              <span>
-                <strong>Gratuito</strong>
-                <small>Não há custo para participar</small>
-              </span>
-            </label>
-            <label className="option">
-              <input
-                type="radio"
-                name="priceType"
-                checked={priceType === "fixed"}
-                onChange={() => setPriceType("fixed")}
-              />
-              <span>
-                <strong>Fixo</strong>
-                <small>Cada pessoa paga o mesmo valor</small>
-              </span>
-            </label>
-            <label className="option">
-              <input
-                type="radio"
-                name="priceType"
-                checked={priceType === "variable"}
-                onChange={() => setPriceType("variable")}
-              />
-              <span>
-                <strong>Variável</strong>
-                <small>Rateio do custo total</small>
-              </span>
-            </label>
-          </div>
-        </fieldset>
-        {priceType !== "free" && (
-          <Field
-            label={
-              priceType === "fixed"
-                ? "Quanto cada pessoa paga"
-                : "Valor total do agendamento"
-            }
-          >
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              required
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-            />
-          </Field>
-        )}
+        <div>
+          <fieldset className="options">
+            <legend>Valor</legend>
+            <div className="option-row" ref={priceRowRef}>
+              <label className="option">
+                <input
+                  type="radio"
+                  name="priceType"
+                  checked={priceType === "free"}
+                  onChange={() => choosePrice("free")}
+                />
+                <span>
+                  <strong>Gratuito</strong>
+                  <small>Não há custo para participar</small>
+                </span>
+              </label>
+              <label className="option">
+                <input
+                  type="radio"
+                  name="priceType"
+                  checked={priceType === "fixed"}
+                  onChange={() => choosePrice("fixed")}
+                />
+                <span>
+                  <strong>Fixo</strong>
+                  <small>Cada pessoa paga o mesmo valor</small>
+                </span>
+              </label>
+              <label className="option">
+                <input
+                  type="radio"
+                  name="priceType"
+                  checked={priceType === "variable"}
+                  onChange={() => choosePrice("variable")}
+                />
+                <span>
+                  <strong>Variável</strong>
+                  <small>Rateio do custo total</small>
+                </span>
+              </label>
+              <span className="option-indicator" ref={priceIndicatorRef} aria-hidden="true" />
+            </div>
+          </fieldset>
+          <Reveal open={priceType !== "free"}>
+            <div key={paidType} className="swap">
+              <Field
+                label={
+                  paidType === "fixed"
+                    ? "Quanto cada pessoa paga"
+                    : "Valor total do agendamento"
+                }
+              >
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  required={priceType !== "free"}
+                  value={amount}
+                  onChange={(event) => setAmount(event.target.value)}
+                />
+              </Field>
+            </div>
+          </Reveal>
+        </div>
         <Field label="Link do grupo" hint="Opcional. Convite de grupo do WhatsApp ou do Telegram.">
           <input
             value={inviteLink}
@@ -263,5 +305,15 @@ export function NewMatchPage() {
         </Button>
       </form>
     </section>
+  );
+}
+
+function Reveal({ open, children }: { open: boolean; children: ReactNode }) {
+  return (
+    <div className={open ? "reveal is-open" : "reveal"}>
+      <div className="reveal-body" inert={!open}>
+        {children}
+      </div>
+    </div>
   );
 }
